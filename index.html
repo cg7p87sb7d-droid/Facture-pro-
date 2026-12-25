@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0a0f2c">
+  <title>FacturePro — Facturation professionnelle simple</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="bg-decor" aria-hidden="true"></div>
+
+  <header id="app-header">
+    <div class="logo-row">
+      <img src="assets/logo.svg" alt="Logo" class="logo-img">
+      <span class="logo-text">FACTUREPRO</span>
+    </div>
+    <div id="premium-badge" class="premium-badge" style="display:none">👑 PRO</div>
+  </header>
+
+  <!-- Tableau de bord -->
+  <main id="view-home" class="view active">
+    <section class="hero">
+      <div class="hero-card">
+        <p class="hero-kicker">Facturation professionnelle en 30 secondes</p>
+        <h1 class="hero-title">VOSEZ<br><span>VOS FACTURES</span><br>EN LIGNE</h1>
+        <p class="hero-sub">Créez, envoyez, suivez vos paiements<br>via Mobile Money ✅</p>
+        <button id="btn-new-invoice" class="btn btn-primary btn-lg">＋ CRÉER UNE FACTURE</button>
+      </div>
+    </section>
+
+    <section class="stats-row">
+      <div class="stat-card">
+        <span class="stat-num" id="stat-invoices">0</span>
+        <span class="stat-label">Factures</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-paid">0</span>
+        <span class="stat-label">Payées</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="stat-revenue">0</span>
+        <span class="stat-label">Revenus (FCFA)</span>
+      </div>
+    </section>
+
+    <section class="categories">
+      <h2 class="section-title">Vos factures</h2>
+      <div id="invoice-list" class="phrase-list"></div>
+    </section>
+  </main>
+
+  <!-- Créer une facture -->
+  <main id="view-create" class="view">
+    <div class="lesson-header">
+      <button id="btn-back-create" class="btn btn-icon">←</button>
+      <div class="lesson-title-block">
+        <h2>Nouvelle facture</h2>
+        <p>Remplissez les informations</p>
+      </div>
+    </div>
+    <form id="invoice-form" class="invoice-form">
+      <label class="form-label">Nom du client *</label>
+      <input id="f-client-name" type="text" required placeholder="Ex: Awa Mensah">
+
+      <label class="form-label">Téléphone du client</label>
+      <input id="f-client-phone" type="tel" placeholder="+229 ...">
+
+      <label class="form-label">Articles / services *</label>
+      <div id="items-container"></div>
+      <button type="button" id="btn-add-item" class="btn btn-icon" style="margin:8px 0">＋ Ajouter un article</button>
+
+      <label class="form-label">Total (FCFA) *</label>
+      <input id="f-total" type="number" required min="0" placeholder="0">
+
+      <label class="form-label">Notes (optionnel)</label>
+      <textarea id="f-notes" rows="2" placeholder="Merci de votre confiance..."></textarea>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="margin-top:16px">CRÉER LA FACTURE ✓</button>
+    </form>
+  </main>
+
+  <!-- Détail d'une facture -->
+  <main id="view-detail" class="view">
+    <div class="lesson-header">
+      <button id="btn-back-detail" class="btn btn-icon">←</button>
+      <div class="lesson-title-block">
+        <h2 id="detail-title">Facture</h2>
+        <p id="detail-status"></p>
+      </div>
+    </div>
+    <div id="detail-body" class="passage-text"></div>
+    <div class="detail-actions">
+      <button id="btn-whatsapp" class="btn btn-primary btn-lg">📲 ENVOYER PAR WHATSAPP</button>
+      <button id="btn-mark-paid" class="btn btn-primary">✓ MARQUER PAYÉE</button>
+      <button id="btn-delete" class="btn btn-danger">🗑 Supprimer</button>
+    </div>
+  </main>
+
+  <!-- Profil / Abonnement -->
+  <main id="view-profile" class="view">
+    <div class="profile-card">
+      <div class="profile-avatar">💼</div>
+      <h2>Mon abonnement</h2>
+      <div class="profile-actions">
+        <div id="license-status" class="license-status"></div>
+        <button id="btn-deactivate-license" class="btn btn-danger" style="display:none;margin-bottom:16px">🔓 Désactiver le Pro</button>
+
+        <div id="license-activate" class="license-activate">
+          <h3>👑 Passez en FacturePro</h3>
+          <p>Débloquez l'envoi illimité de factures et le tableau de bord complet.</p>
+          <div class="buy-info">
+            <p class="buy-title">📲 Comment acheter ?</p>
+            <ol class="buy-steps">
+              <li>Payez sur l'un de ces numéros :</li>
+              <li>💚 <b>MTN MoMo :</b> +229 01 96 62 20 47</li>
+              <li>💙 <b>Moov Money :</b> +229 01 94 77 61 14</li>
+              <li>Recevez votre clé (format <b>FACT-XXXX-XXXX</b>)</li>
+              <li>Entrez-la ci-dessous !</li>
+            </ol>
+          </div>
+          <input id="license-input" type="text" placeholder="FACT-XXXX-XXXX" autocapitalize="characters" autocomplete="off">
+          <button id="license-btn" class="btn btn-primary">Activer ma licence</button>
+          <div id="license-msg" class="license-msg"></div>
+        </div>
+
+        <button id="btn-reset" class="btn btn-danger">↺ Réinitialiser les données</button>
+      </div>
+      <p class="profile-note">Vos factures sont sauvegardées sur cet appareil.</p>
+    </div>
+  </main>
+
+  <nav id="bottom-nav">
+    <button class="nav-btn active" data-view="home">
+      <span class="nav-icon">🏠</span><span>Accueil</span>
+    </button>
+    <button class="nav-btn" id="nav-new-invoice">
+      <span class="nav-icon">＋</span><span>Facture</span>
+    </button>
+    <button class="nav-btn" data-view="profile">
+      <span class="nav-icon">👤</span><span>Profil</span>
+    </button>
+  </nav>
+
+  <script src="js/license.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
