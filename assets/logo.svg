@@ -1,21 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1a2a6c"/>
-      <stop offset="100%" stop-color="#0a0f2c"/>
+      <stop offset="0%" stop-color="#1a2a4a"/>
+      <stop offset="100%" stop-color="#0a1628"/>
     </linearGradient>
     <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#4fd1ff"/>
-      <stop offset="100%" stop-color="#8a5af0"/>
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
     </linearGradient>
   </defs>
-  <rect width="100" height="100" rx="22" fill="url(#bg)"/>
-  <rect x="2" y="2" width="96" height="96" rx="20" fill="none" stroke="#4fd1ff" stroke-opacity="0.3" stroke-width="1.5"/>
-  <!-- Capsule de diplome -->
-  <path d="M50 22 L82 36 L50 50 L18 36 Z" fill="url(#acc)"/>
-  <path d="M32 44 L32 60 Q50 72 68 60 L68 44 L50 52 Z" fill="url(#acc)" opacity="0.85"/>
-  <line x1="82" y1="36" x2="82" y2="58" stroke="#ffd700" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="82" cy="62" r="4" fill="#ffd700"/>
-  <!-- Etoile -->
-  <path d="M50 62 L53 70 L61 70 L55 75 L57 83 L50 78 L43 83 L45 75 L39 70 L47 70 Z" fill="#ffd700"/>
+  <rect width="100" height="100" rx="20" fill="url(#bg)"/>
+  <rect x="2" y="2" width="96" height="96" rx="18" fill="none" stroke="#2563eb" stroke-opacity="0.4" stroke-width="1.5"/>
+  <!-- Document de facture -->
+  <path d="M28 18 L60 18 L72 30 L72 82 L28 82 Z" fill="#ffffff" opacity="0.95"/>
+  <path d="M60 18 L72 30 L60 30 Z" fill="#cbd5e1"/>
+  <!-- Lignes de texte sur le document -->
+  <rect x="34" y="38" width="30" height="3" rx="1.5" fill="#94a3b8"/>
+  <rect x="34" y="46" width="24" height="3" rx="1.5" fill="#cbd5e1"/>
+  <rect x="34" y="54" width="28" height="3" rx="1.5" fill="#cbd5e1"/>
+  <rect x="34" y="62" width="18" height="3" rx="1.5" fill="#cbd5e1"/>
+  <!-- Ligne total en or -->
+  <rect x="34" y="70" width="34" height="4" rx="2" fill="url(#gold)"/>
+  <!-- Cheque mark en or -->
+  <circle cx="72" cy="72" r="14" fill="url(#gold)"/>
+  <path d="M65 72 L70 77 L79 67" stroke="#1a2a4a" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

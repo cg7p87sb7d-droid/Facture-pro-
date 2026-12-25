@@ -257,6 +257,41 @@ document.getElementById("btn-reset").addEventListener("click", () => {
   }
 });
 
+/* ————— Génération de note IA (gratuit via Pollinations.ai) ————— */
+document.getElementById("btn-generate-note").addEventListener("click", async () => {
+  const btn = document.getElementById("btn-generate-note");
+  const preview = document.getElementById("ai-note-preview");
+  const notesField = document.getElementById("f-notes");
+  const clientName = document.getElementById("f-client-name").value.trim() || "votre client";
+  const total = document.getElementById("f-total").value || "0";
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Génération en cours...";
+  preview.style.display = "none";
+
+  const prompt = `Rédige une note de remerciement professionnelle courte en français pour une facture B2B. Client: ${clientName}. Montant: ${total} FCFA. Ton professionnel et chaleureux. Maximum 3 phrases.`;
+  const url = "https://text.pollinations.ai/prompt/" + encodeURIComponent(prompt);
+
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error("API indisponible");
+    const text = (await res.text()).trim();
+    preview.textContent = "\"" + text + "\"";
+    preview.style.display = "block";
+    notesField.value = text;
+  } catch (e) {
+    notesField.value = "Merci pour votre confiance. Nous restons à votre disposition pour toute collaboration future. Cordialement.";
+    preview.textContent = "Note professionnelle par défaut (IA indisponible).";
+    preview.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✨ GÉNÉRER UNE NOTE PRO AVEC IA (gratuit)";
+  }
+});
+
+/* ————— Impression PDF ————— */
+document.getElementById("btn-print-pdf").addEventListener("click", () => window.print());
+
 /* ————— Init ————— */
 loadState();
 renderBgDecor();

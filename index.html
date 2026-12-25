@@ -80,6 +80,8 @@
 
       <label class="form-label">Notes (optionnel)</label>
       <textarea id="f-notes" rows="2" placeholder="Merci de votre confiance..."></textarea>
+      <button type="button" id="btn-generate-note" class="btn-ai">✨ GÉNÉRER UNE NOTE PRO AVEC IA (gratuit)</button>
+      <div id="ai-note-preview" class="ai-note-preview" style="display:none"></div>
 
       <button type="submit" class="btn btn-primary btn-lg" style="margin-top:16px">CRÉER LA FACTURE ✓</button>
     </form>
@@ -97,6 +99,7 @@
     <div id="detail-body" class="passage-text"></div>
     <div class="detail-actions">
       <button id="btn-whatsapp" class="btn btn-primary btn-lg">📲 ENVOYER PAR WHATSAPP</button>
+      <button id="btn-print-pdf" class="btn btn-primary">🖨 IMPRIMER / PDF</button>
       <button id="btn-mark-paid" class="btn btn-primary">✓ MARQUER PAYÉE</button>
       <button id="btn-delete" class="btn btn-danger">🗑 Supprimer</button>
     </div>

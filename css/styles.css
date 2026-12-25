@@ -1,23 +1,23 @@
 /* ============================================
-   PARLE COMME UN AMÉRICAIN — Styles
-   Design sombre bleu nuit + accents jaune/cyan
+   FACTPRO — Styles professionnels
+   Design corporate bleu marine + accents or/bleu
    Mobile-first, animations fluides
    ============================================ */
 
 :root {
-  --bg-deep: #050816;
-  --bg-card: rgba(20, 30, 70, 0.75);
-  --bg-card-solid: #141e46;
-  --border: rgba(120, 160, 255, 0.25);
-  --accent-yellow: #ffd700;
-  --accent-cyan: #00e5ff;
-  --accent-violet: #8a5af0;
-  --accent-pink: #ff6b9d;
-  --accent-green: #47e6a8;
+  --bg-deep: #0a0f1e;
+  --bg-card: rgba(20, 30, 60, 0.75);
+  --bg-card-solid: #141e3a;
+  --border: rgba(120, 160, 255, 0.2);
+  --accent-yellow: #fbbf24;
+  --accent-cyan: #3b82f6;
+  --accent-violet: #6366f1;
+  --accent-pink: #8b5cf6;
+  --accent-green: #10b981;
   --text: #e8eeff;
   --text-dim: #8fa3d4;
-  --danger: #ff5d73;
-  --radius: 18px;
+  --danger: #ef4444;
+  --radius: 14px;
   --font: -apple-system, "Segoe UI", "Inter", system-ui, sans-serif;
 }
 
@@ -517,4 +517,39 @@ body {
 /* ————— Accessibilité ————— */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ————— FACTPRO — Bouton IA ————— */
+.btn-ai {
+  background: linear-gradient(90deg, #6366f1, #3b82f6);
+  color: #fff; border: none; border-radius: 12px;
+  padding: 12px 20px; font: inherit; font-weight: 700;
+  font-size: 0.9rem; cursor: pointer; width: 100%;
+  margin: 10px 0; transition: opacity 0.2s, transform 0.15s;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+}
+.btn-ai:hover { opacity: 0.9; }
+.btn-ai:active { transform: scale(0.98); }
+.btn-ai:disabled { opacity: 0.5; cursor: wait; }
+.ai-note-preview {
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 12px; padding: 14px; margin: 10px 0;
+  font-size: 0.9rem; line-height: 1.6; color: var(--text);
+  font-style: italic;
+}
+
+/* ————— FACTPRO — Impression PDF ————— */
+@media print {
+  body * { visibility: hidden; }
+  #view-detail, #view-detail * { visibility: visible; }
+  #view-detail {
+    position: absolute; top: 0; left: 0; width: 100%;
+    padding: 20px; background: #fff; color: #000;
+  }
+  #view-detail .lesson-header,
+  #view-detail .detail-actions { display: none; }
+  #detail-body { color: #000; border: none; background: #fff; }
+  #detail-body strong { color: #000; }
+  #detail-title { color: #000; }
 }
