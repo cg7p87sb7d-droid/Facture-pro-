@@ -12,7 +12,7 @@ Récapitulatif de tous les sites, applications et liens de vente.
 | 2 | 🇺🇸 **Parle comme un Américain** | Expressions et phrases anglaises familières | https://cg7p87sb7d-droid.github.io/Anglais-Am-ricain/ |
 | 3 | 🎓 **EnglishPrep** | Préparation aux tests d'anglais | https://cg7p87sb7d-droid.github.io/English-Prep/ |
 | 4 | 📚 **Réussite Scolaire** | Quiz BEPC maths & français | https://cg7p87sb7d-droid.github.io/R-ussite-Scolaire-/ |
-| 5 | 🏍️ **Marketplace de motos** | Petites annonces de motos entre particuliers | https://github.com/cg7p87sb7d-droid/Marketplace- (déployé sur Netlify) |
+| 5 | 🏍️ **Marketplace de motos** | Petites annonces de motos entre particuliers | https://marketplace-web-kkke.netlify.app |
 | 6 | 🚀 **Starships** | HUD spatial mobile iPhone | https://github.com/cg7p87sb7d-droid/Starships- |
 
 > ⚠️ **Note :** les liens GitHub Pages sont sensibles à la casse. Copiez-les exactement tels quels.
