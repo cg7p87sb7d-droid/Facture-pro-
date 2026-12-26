@@ -71,14 +71,31 @@
       <label class="form-label">Téléphone du client</label>
       <input id="f-client-phone" type="tel" placeholder="+229 ...">
 
+      <label class="form-label">Adresse du client</label>
+      <input id="f-client-address" type="text" placeholder="Ex: Cotonou, Bénin">
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <label class="form-label">Date d'émission *</label>
+          <input id="f-issue-date" type="date" required>
+        </div>
+        <div>
+          <label class="form-label">Date d'échéance</label>
+          <input id="f-due-date" type="date">
+        </div>
+      </div>
+
       <label class="form-label">Articles / services *</label>
       <div id="items-container"></div>
       <button type="button" id="btn-add-item" class="btn btn-icon" style="margin:8px 0">＋ Ajouter un article</button>
 
-      <label class="form-label">Total (FCFA) *</label>
+      <label class="form-label">TVA (%) — optionnel</label>
+      <input id="f-vat" type="number" min="0" max="100" step="0.1" placeholder="0">
+
+      <label class="form-label">Total HT (FCFA) *</label>
       <input id="f-total" type="number" required min="0" placeholder="0">
 
-      <label class="form-label">Notes (optionnel)</label>
+      <label class="form-label">Notes / mentions (optionnel)</label>
       <textarea id="f-notes" rows="2" placeholder="Merci de votre confiance..."></textarea>
       <button type="button" id="btn-generate-note" class="btn-ai">✨ GÉNÉRER UNE NOTE PRO AVEC IA (gratuit)</button>
       <div id="ai-note-preview" class="ai-note-preview" style="display:none"></div>
@@ -96,8 +113,8 @@
         <p id="detail-status"></p>
       </div>
     </div>
-    <div id="detail-body" class="passage-text"></div>
-    <div class="detail-actions">
+    <div id="invoice-paper" class="invoice-paper"></div>
+    <div class="detail-actions no-print">
       <button id="btn-whatsapp" class="btn btn-primary btn-lg">📲 ENVOYER PAR WHATSAPP</button>
       <button id="btn-print-pdf" class="btn btn-primary">🖨 IMPRIMER / PDF</button>
       <button id="btn-mark-paid" class="btn btn-primary">✓ MARQUER PAYÉE</button>
@@ -110,6 +127,26 @@
     <div class="profile-card">
       <div class="profile-avatar">💼</div>
       <h2>Mon abonnement</h2>
+
+      <div class="company-section">
+        <h3>🏢 Mon entreprise (pour vos factures)</h3>
+        <p class="company-hint">Ces informations apparaîtront en haut de chaque facture.</p>
+        <div class="invoice-form">
+          <label class="form-label">Nom de l'entreprise *</label>
+          <input id="co-name" type="text" placeholder="Ex: SARL Abi Services">
+          <label class="form-label">Adresse</label>
+          <input id="co-address" type="text" placeholder="Ex: Cotonou, Bénin">
+          <label class="form-label">Téléphone</label>
+          <input id="co-phone" type="tel" placeholder="+229 ...">
+          <label class="form-label">Email</label>
+          <input id="co-email" type="email" placeholder="contact@entreprise.com">
+          <label class="form-label">NCC / RCCM (optionnel)</label>
+          <input id="co-ncc" type="text" placeholder="Ex: RB/BE/25/B/00000">
+        </div>
+        <button id="btn-save-company" class="btn btn-primary" style="margin-top:14px;width:100%">💾 SAUVEGARDER MON ENTREPRISE</button>
+        <div id="company-msg" class="license-msg"></div>
+      </div>
+
       <div class="profile-actions">
         <div id="license-status" class="license-status"></div>
         <button id="btn-deactivate-license" class="btn btn-danger" style="display:none;margin-bottom:16px">🔓 Désactiver le Pro</button>

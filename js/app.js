@@ -7,13 +7,20 @@
 
 /* ————— État & stockage ————— */
 const STORAGE_KEY = "facturepro-v1";
-let state = { invoices: [] };
+let state = {
+  invoices: [],
+  company: { name: "", address: "", phone: "", email: "", ncc: "" }
+};
 let currentInvoiceId = null;
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) state = { ...state, ...JSON.parse(raw) };
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+      state.company = { ...state.company, ...(parsed.company || {}) };
+    }
   } catch (e) { /* ignore */ }
 }
 
@@ -116,6 +123,10 @@ document.getElementById("invoice-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const clientName = document.getElementById("f-client-name").value.trim();
   const clientPhone = document.getElementById("f-client-phone").value.trim();
+  const clientAddress = document.getElementById("f-client-address").value.trim();
+  const issueDate = document.getElementById("f-issue-date").value;
+  const dueDate = document.getElementById("f-due-date").value;
+  const vatPct = Number(document.getElementById("f-vat").value) || 0;
   const total = Number(document.getElementById("f-total").value);
   const notes = document.getElementById("f-notes").value.trim();
 
@@ -125,15 +136,17 @@ document.getElementById("invoice-form").addEventListener("submit", (e) => {
     price: Number(row.querySelector(".item-price").value) || 0
   })).filter(it => it.label);
 
-  if (!clientName || !items.length || !total) {
-    alert("Remplissez le nom du client, au moins un article et le total.");
+  if (!clientName || !items.length || !total || !issueDate) {
+    alert("Remplissez le nom du client, la date d'émission, au moins un article et le total HT.");
     return;
   }
 
+  const year = issueDate.slice(0, 4);
   const inv = {
     id: Date.now().toString(),
-    number: "FAC-" + String(state.invoices.length + 1).padStart(4, "0"),
-    clientName, clientPhone, items, total, notes,
+    number: "FAC-" + year + "-" + String(state.invoices.length + 1).padStart(4, "0"),
+    clientName, clientPhone, clientAddress, items, total, vatPct,
+    issueDate, dueDate, notes,
     status: "pending",
     createdAt: new Date().toISOString()
   };
@@ -143,31 +156,99 @@ document.getElementById("invoice-form").addEventListener("submit", (e) => {
   e.target.reset();
   document.getElementById("items-container").innerHTML = "";
   addItemRow();
+  document.getElementById("f-issue-date").value = new Date().toISOString().slice(0, 10);
   showView("home");
 });
 
-/* ————— Détail d'une facture ————— */
+/* ————— Détail d'une facture : génération de la facture professionnelle ————— */
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function formatDate(iso) {
+  if (!iso) return "—";
+  return new Date(iso + "T00:00:00").toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
+
+function formatMoney(n) {
+  return Number(n || 0).toLocaleString("fr-FR") + " FCFA";
+}
+
 function openDetail(id) {
   currentInvoiceId = id;
   const inv = state.invoices.find(i => i.id === id);
   if (!inv) return;
+  const co = state.company;
 
   document.getElementById("detail-title").textContent = inv.number + " — " + inv.clientName;
   const statusLabel = inv.status === "paid" ? "✅ Payée" : inv.status === "overdue" ? "⚠️ En retard" : "⏳ En attente";
   document.getElementById("detail-status").textContent = statusLabel;
 
-  const itemsHtml = inv.items.map(it =>
-    `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
-      <span>${it.label} × ${it.qty}</span>
-      <strong>${(it.qty * it.price).toLocaleString("fr-FR")} FCFA</strong>
-    </div>`).join("");
+  const vat = inv.vatPct ? Math.round(inv.total * inv.vatPct) / 100 : 0;
+  const totalTTC = inv.total + vat;
 
-  document.getElementById("detail-body").innerHTML = `
-    <p><strong>Client :</strong> ${inv.clientName}${inv.clientPhone ? " (" + inv.clientPhone + ")" : ""}</p>
-    <p><strong>Créée le :</strong> ${new Date(inv.createdAt).toLocaleDateString("fr-FR")}</p>
-    <div style="margin:14px 0">${itemsHtml}</div>
-    <p style="font-size:1.2rem"><strong>Total : ${Number(inv.total).toLocaleString("fr-FR")} FCFA</strong></p>
-    ${inv.notes ? `<p style="color:var(--text-dim);font-style:italic">${inv.notes}</p>` : ""}
+  const itemsRows = inv.items.map(it => `
+    <tr>
+      <td>${esc(it.label)}</td>
+      <td style="text-align:center">${it.qty}</td>
+      <td style="text-align:right">${formatMoney(it.price)}</td>
+      <td style="text-align:right"><strong>${formatMoney(it.qty * it.price)}</strong></td>
+    </tr>`).join("");
+
+  const companyBlock = co.name ? `
+    <div class="ip-party">
+      <strong>${esc(co.name)}</strong><br>
+      ${co.address ? esc(co.address) + "<br>" : ""}
+      ${co.phone ? "Tél : " + esc(co.phone) + "<br>" : ""}
+      ${co.email ? esc(co.email) + "<br>" : ""}
+      ${co.ncc ? "NCC/RCCM : " + esc(co.ncc) : ""}
+    </div>` : `<div class="ip-party ip-warn">⚠️ Complétez votre profil entreprise dans le Profil pour une facture complète.</div>`;
+
+  document.getElementById("invoice-paper").innerHTML = `
+    <div class="ip-header">
+      <div>
+        <div class="ip-doc-title">FACTURE</div>
+        <div class="ip-doc-number">N° ${esc(inv.number)}</div>
+      </div>
+      ${co.name ? `<img src="assets/logo.svg" alt="Logo" class="ip-logo">` : ""}
+    </div>
+
+    <div class="ip-parties">
+      ${companyBlock}
+      <div class="ip-party">
+        <strong>Facturé à :</strong><br>
+        <strong>${esc(inv.clientName)}</strong><br>
+        ${inv.clientAddress ? esc(inv.clientAddress) + "<br>" : ""}
+        ${inv.clientPhone ? "Tél : " + esc(inv.clientPhone) : ""}
+      </div>
+    </div>
+
+    <div class="ip-dates">
+      <span>Date d'émission : <strong>${formatDate(inv.issueDate)}</strong></span>
+      <span>Échéance : <strong>${inv.dueDate ? formatDate(inv.dueDate) : "À réception"}</strong></span>
+      <span class="ip-status">${statusLabel}</span>
+    </div>
+
+    <table class="ip-table">
+      <thead>
+        <tr><th>Article / Service</th><th style="text-align:center">Qté</th><th style="text-align:right">P.U.</th><th style="text-align:right">Total</th></tr>
+      </thead>
+      <tbody>${itemsRows}</tbody>
+    </table>
+
+    <div class="ip-totals">
+      <div><span>Sous-total HT :</span><strong>${formatMoney(inv.total)}</strong></div>
+      ${inv.vatPct ? `<div><span>TVA (${inv.vatPct}%) :</span><strong>${formatMoney(vat)}</strong></div>` : ""}
+      <div class="ip-grand-total"><span>Total TTC :</span><strong>${formatMoney(totalTTC)}</strong></div>
+    </div>
+
+    ${inv.notes ? `<div class="ip-notes">${esc(inv.notes)}</div>` : ""}
+
+    <div class="ip-legal">
+      <p><strong>Conditions de paiement :</strong> Mobile Money — MTN MoMo +229 01 96 62 20 47 ou Moov Money +229 01 94 77 61 14.</p>
+      <p>Merci de votre confiance. Toute réclamation doit être faite dans les 7 jours suivant la réception de cette facture.</p>
+      ${co.ncc ? `<p>NCC/RCCM : ${esc(co.ncc)}</p>` : ""}
+    </div>
   `;
 
   document.getElementById("btn-mark-paid").style.display = inv.status === "paid" ? "none" : "block";
@@ -193,8 +274,12 @@ document.getElementById("btn-delete").addEventListener("click", () => {
 document.getElementById("btn-whatsapp").addEventListener("click", () => {
   const inv = state.invoices.find(i => i.id === currentInvoiceId);
   if (!inv) return;
-  const itemsText = inv.items.map(it => `• ${it.label} x${it.qty} : ${(it.qty * it.price).toLocaleString("fr-FR")} FCFA`).join("\n");
-  const msg = `Facture ${inv.number}\nClient : ${inv.clientName}\n\n${itemsText}\n\nTotal : ${Number(inv.total).toLocaleString("fr-FR")} FCFA\n\n${inv.notes || ""}\n\nPaiement : MTN MoMo +229 01 96 62 20 47 ou Moov Money +229 01 94 77 61 14`;
+  const co = state.company;
+  const vat = inv.vatPct ? Math.round(inv.total * inv.vatPct) / 100 : 0;
+  const totalTTC = inv.total + vat;
+  const itemsText = inv.items.map(it => `• ${it.label} x${it.qty} : ${formatMoney(it.qty * it.price)}`).join("\n");
+  const sender = co.name ? `\nDe : ${co.name}${co.phone ? " (" + co.phone + ")" : ""}` : "";
+  const msg = `FACTURE ${inv.number}${sender}\nClient : ${inv.clientName}\nDate : ${formatDate(inv.issueDate)}\n\n${itemsText}\n\nSous-total HT : ${formatMoney(inv.total)}${inv.vatPct ? `\nTVA (${inv.vatPct}%) : ${formatMoney(vat)}` : ""}\nTotal TTC : ${formatMoney(totalTTC)}\n\n${inv.notes || ""}\n\nPaiement : MTN MoMo +229 01 96 62 20 47 ou Moov Money +229 01 94 77 61 14`;
   const phone = inv.clientPhone ? inv.clientPhone.replace(/\D/g, "") : "";
   const url = phone
     ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
@@ -206,8 +291,35 @@ document.getElementById("btn-whatsapp").addEventListener("click", () => {
 document.getElementById("btn-new-invoice").addEventListener("click", () => showView("create"));
 document.getElementById("nav-new-invoice").addEventListener("click", () => showView("create"));
 
+/* ————— Profil entreprise ————— */
+function renderCompanyForm() {
+  const c = state.company;
+  document.getElementById("co-name").value = c.name || "";
+  document.getElementById("co-address").value = c.address || "";
+  document.getElementById("co-phone").value = c.phone || "";
+  document.getElementById("co-email").value = c.email || "";
+  document.getElementById("co-ncc").value = c.ncc || "";
+}
+
+document.getElementById("btn-save-company").addEventListener("click", () => {
+  state.company = {
+    name: document.getElementById("co-name").value.trim(),
+    address: document.getElementById("co-address").value.trim(),
+    phone: document.getElementById("co-phone").value.trim(),
+    email: document.getElementById("co-email").value.trim(),
+    ncc: document.getElementById("co-ncc").value.trim()
+  };
+  saveState();
+  const msg = document.getElementById("company-msg");
+  msg.textContent = state.company.name
+    ? "✅ Entreprise sauvegardée ! Elle apparaîtra sur vos factures."
+    : "⚠️ Entrez au moins le nom de votre entreprise.";
+  msg.className = state.company.name ? "license-msg ok" : "license-msg err";
+});
+
 /* ————— Profil & licence ————— */
 function renderProfile() {
+  renderCompanyForm();
   const premium = License.isPremium();
   const status = document.getElementById("license-status");
   const activate = document.getElementById("license-activate");
@@ -297,3 +409,4 @@ loadState();
 renderBgDecor();
 renderHome();
 updatePremiumBadge();
+document.getElementById("f-issue-date").value = new Date().toISOString().slice(0, 10);
