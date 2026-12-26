@@ -438,18 +438,6 @@ body {
 }
 
 /* ————— Impression PDF ————— */
-@media print {
-  body * { visibility: hidden; }
-  #view-detail, #view-detail * { visibility: visible; }
-  #view-detail {
-    position: absolute; top: 0; left: 0; width: 100%;
-    padding: 20px; background: #fff; color: #000;
-  }
-  #view-detail .lesson-header,
-  #view-detail .detail-actions { display: none; }
-  #detail-body { color: #000; border: none; background: #fff; box-shadow: none; }
-  #detail-body strong, #detail-title { color: #000; }
-}
 
 /* ————— FACTPRO — Facture professionnelle ————— */
 .company-section {
@@ -511,26 +499,6 @@ body {
 .ip-legal p { margin-bottom: 6px; }
 
 /* ————— Export PDF A4 professionnel ————— */
-@media print {
-  @page { size: A4; margin: 12mm; }
-  body { background: #fff !important; }
-  body * { visibility: hidden; }
-  #view-detail, #view-detail * { visibility: visible; }
-  #view-detail {
-    position: absolute; top: 0; left: 0; width: 100%;
-    padding: 0; margin: 0; max-width: none;
-  }
-  #view-detail .lesson-header,
-  #view-detail .detail-actions,
-  #view-detail .no-print { display: none !important; }
-  #invoice-paper {
-    box-shadow: none !important; border: none !important;
-    border-radius: 0 !important; padding: 0 !important;
-    width: 100%;
-  }
-  .ip-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .ip-doc-title, .ip-grand-total strong { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-}
 
 /* ————— Facture pro v2 : montant en lettres, signature, QR ————— */
 .ip-company-name { font-size: 1.05rem; font-weight: 800; color: #1a1a1a; margin-bottom: 4px; }
@@ -549,6 +517,56 @@ body {
 .ip-qr { border: 1px solid #E0E0E0; border-radius: 8px; }
 
 @media print {
-  .ip-footer { display: flex !important; }
-  .ip-qr { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @page { size: A4; margin: 8mm; }
+  body { background: #fff !important; }
+  body * { visibility: hidden; }
+  #view-detail, #view-detail * { visibility: visible; }
+  #view-detail {
+    position: absolute; top: 0; left: 0; width: 100%;
+    padding: 0; margin: 0; max-width: none;
+  }
+  #view-detail .lesson-header,
+  #view-detail .detail-actions,
+  #view-detail .no-print { display: none !important; }
+
+  #invoice-paper {
+    box-shadow: none !important; border: none !important;
+    border-radius: 0 !important; padding: 0 !important;
+    width: 100%; font-size: 0.78rem; line-height: 1.4;
+  }
+
+  /* Compacter chaque section pour tenir sur UNE page A4 */
+  .ip-header { padding-bottom: 10px !important; margin-bottom: 10px !important; }
+  .ip-doc-title { font-size: 1.4rem !important; }
+  .ip-logo { width: 40px !important; height: 40px !important; }
+  .ip-parties { gap: 12px !important; margin-bottom: 10px !important; }
+  .ip-party { padding: 10px 12px !important; font-size: 0.75rem !important; line-height: 1.5 !important; }
+  .ip-company-name { font-size: 0.9rem !important; }
+  .ip-dates { gap: 10px !important; margin-bottom: 10px !important; font-size: 0.75rem !important; }
+
+  .ip-table { margin-bottom: 10px !important; }
+  .ip-table th { padding: 7px 8px !important; font-size: 0.72rem !important; }
+  .ip-table td { padding: 7px 8px !important; font-size: 0.75rem !important; }
+
+  .ip-totals { max-width: 280px !important; margin-bottom: 10px !important; }
+  .ip-totals > div { padding: 5px 0 !important; font-size: 0.78rem !important; }
+  .ip-grand-total { font-size: 0.95rem !important; padding-top: 8px !important; }
+  .ip-grand-total strong { font-size: 1rem !important; }
+
+  .ip-amount-words { padding: 8px 12px !important; margin-bottom: 10px !important; font-size: 0.75rem !important; }
+  .ip-notes { padding: 8px 12px !important; margin-bottom: 10px !important; font-size: 0.75rem !important; }
+
+  .ip-footer { gap: 12px !important; }
+  .ip-footer .ip-legal { font-size: 0.65rem !important; }
+  .ip-footer .ip-legal p { margin-bottom: 3px !important; }
+  .ip-signature span { margin-bottom: 18px !important; font-size: 0.7rem !important; }
+  .ip-sign-line { width: 110px !important; }
+  .ip-qr { width: 70px !important; height: 70px !important; }
+
+  /* Eviter les coupures de blocs entre pages */
+  .ip-header, .ip-parties, .ip-table, .ip-totals, .ip-footer { page-break-inside: avoid; }
+
+  .ip-table th, .ip-doc-title, .ip-grand-total strong, .ip-qr {
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
 }
