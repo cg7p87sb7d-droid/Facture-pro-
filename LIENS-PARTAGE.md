@@ -4,7 +4,7 @@ Récapitulatif de tous les sites, applications et liens de vente.
 
 ---
 
-## 📱 Sites & Applications (6 projets)
+## 📱 Sites & Applications (7 projets)
 
 | # | Projet | Description | Lien du site |
 |---|--------|-------------|--------------|
@@ -13,7 +13,8 @@ Récapitulatif de tous les sites, applications et liens de vente.
 | 3 | 🎓 **EnglishPrep** | Préparation aux tests d'anglais | https://cg7p87sb7d-droid.github.io/English-Prep/ |
 | 4 | 📚 **Réussite Scolaire** | Quiz BEPC maths & français | https://cg7p87sb7d-droid.github.io/R-ussite-Scolaire-/ |
 | 5 | 🏍️ **Marketplace de motos** | Petites annonces de motos entre particuliers | https://cg7p87sb7d-droid.github.io/Marketplace-/ |
-| 6 | 🚀 **Starships** | HUD spatial mobile iPhone | https://github.com/cg7p87sb7d-droid/Starships- |
+| 6 | 🚀 **Starships** | HUD spatial mobile iPhone (à lancer sur serveur) | https://github.com/cg7p87sb7d-droid/Starships- |
+| 7 | 🤖 **AI Business Academy** | Formation IA & web (4 semaines, 5 000 FCFA) | https://cg7p87sb7d-droid.github.io/Ai-business-acad-my/ |
 
 > ⚠️ **Note :** les liens GitHub Pages sont sensibles à la casse. Copiez-les exactement tels quels.
 
