@@ -531,3 +531,24 @@ body {
   .ip-table th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .ip-doc-title, .ip-grand-total strong { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ————— Facture pro v2 : montant en lettres, signature, QR ————— */
+.ip-company-name { font-size: 1.05rem; font-weight: 800; color: #1a1a1a; margin-bottom: 4px; }
+.ip-amount-words {
+  background: #FFFBF5; border: 1px solid #F5E6D8; border-radius: 12px;
+  padding: 14px 18px; margin-bottom: 20px; font-size: 0.9rem; color: #444;
+}
+.ip-amount-words strong { color: var(--accent-orange-dark); }
+.ip-footer { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.ip-footer .ip-legal { flex: 1; border-top: none; padding-top: 0; }
+.ip-sign-qr { display: flex; flex-direction: column; align-items: center; gap: 10px; flex-shrink: 0; }
+.ip-signature { text-align: center; }
+.ip-signature span { font-size: 0.78rem; font-weight: 700; color: #555; display: block; margin-bottom: 30px; }
+.ip-sign-line { border-bottom: 1.5px solid #999; width: 140px; margin: 0 auto 6px; }
+.ip-signature small { font-size: 0.72rem; color: #888; }
+.ip-qr { border: 1px solid #E0E0E0; border-radius: 8px; }
+
+@media print {
+  .ip-footer { display: flex !important; }
+  .ip-qr { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

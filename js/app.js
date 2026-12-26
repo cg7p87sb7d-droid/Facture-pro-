@@ -174,6 +174,54 @@ function formatMoney(n) {
   return Number(n || 0).toLocaleString("fr-FR") + " FCFA";
 }
 
+/* ————— Conversion du montant en lettres françaises ————— */
+function numberToFrenchWords(num) {
+  const units = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix",
+    "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
+  const tens = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante", "quatre-vingt", "quatre-vingt"];
+
+  function below100(n) {
+    if (n < 20) return units[n];
+    const t = Math.floor(n / 10), u = n % 10;
+    if (t === 7 || t === 9) {
+      const base = tens[t] + "-et-";
+      if (u === 1) return base + "onze";
+      return base + units[u + 10];
+    }
+    if (t === 8 && u === 0) return "quatre-vingts";
+    if (t === 8) return "quatre-vingt-" + units[u];
+    if (t === 7) return "soixante-" + (u === 0 ? "dix" : units[10 + u]);
+    if (u === 0) return tens[t];
+    if (u === 1 && t !== 8) return tens[t] + " et un";
+    return tens[t] + "-" + units[u];
+  }
+
+  function below1000(n) {
+    if (n < 100) return below100(n);
+    const h = Math.floor(n / 100), r = n % 100;
+    let s = (h === 1 ? "cent" : units[h] + " cent");
+    if (r === 0 && h > 1) s += "s";
+    if (r > 0) s += " " + below100(r);
+    return s;
+  }
+
+  if (num === 0) return "zéro";
+  const millions = Math.floor(num / 1000000);
+  const thousands = Math.floor((num % 1000000) / 1000);
+  const rest = num % 1000;
+  let parts = [];
+  if (millions > 0) parts.push(below1000(millions) + " million" + (millions > 1 ? "s" : ""));
+  if (thousands > 0) parts.push((thousands === 1 ? "mille" : below1000(thousands) + " mille"));
+  if (rest > 0) parts.push(below1000(rest));
+  return parts.join(" ");
+}
+
+function amountInWords(amount) {
+  const n = Math.round(Number(amount) || 0);
+  const words = numberToFrenchWords(n);
+  return words.charAt(0).toUpperCase() + words.slice(1) + " (" + n.toLocaleString("fr-FR") + ") FCFA";
+}
+
 function openDetail(id) {
   currentInvoiceId = id;
   const inv = state.invoices.find(i => i.id === id);
@@ -186,6 +234,8 @@ function openDetail(id) {
 
   const vat = inv.vatPct ? Math.round(inv.total * inv.vatPct) / 100 : 0;
   const totalTTC = inv.total + vat;
+  const qrData = `FACTURE ${inv.number} | ${inv.clientName} | ${formatMoney(totalTTC)} | ${formatDate(inv.issueDate)}`;
+  const qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=" + encodeURIComponent(qrData);
 
   const itemsRows = inv.items.map(it => `
     <tr>
@@ -197,7 +247,7 @@ function openDetail(id) {
 
   const companyBlock = co.name ? `
     <div class="ip-party">
-      <strong>${esc(co.name)}</strong><br>
+      <div class="ip-company-name">${esc(co.name)}</div>
       ${co.address ? esc(co.address) + "<br>" : ""}
       ${co.phone ? "Tél : " + esc(co.phone) + "<br>" : ""}
       ${co.email ? esc(co.email) + "<br>" : ""}
@@ -242,12 +292,24 @@ function openDetail(id) {
       <div class="ip-grand-total"><span>Total TTC :</span><strong>${formatMoney(totalTTC)}</strong></div>
     </div>
 
+    <div class="ip-amount-words">Arrêtée la présente facture à la somme de : <strong>${esc(amountInWords(totalTTC))}</strong></div>
+
     ${inv.notes ? `<div class="ip-notes">${esc(inv.notes)}</div>` : ""}
 
-    <div class="ip-legal">
-      <p><strong>Conditions de paiement :</strong> Mobile Money — MTN MoMo +229 01 96 62 20 47 ou Moov Money +229 01 94 77 61 14.</p>
-      <p>Merci de votre confiance. Toute réclamation doit être faite dans les 7 jours suivant la réception de cette facture.</p>
-      ${co.ncc ? `<p>NCC/RCCM : ${esc(co.ncc)}</p>` : ""}
+    <div class="ip-footer">
+      <div class="ip-legal">
+        <p><strong>Conditions de paiement :</strong> Mobile Money — MTN MoMo +229 01 96 62 20 47 ou Moov Money +229 01 94 77 61 14.</p>
+        <p>Merci de votre confiance. Toute réclamation doit être faite dans les 7 jours suivant la réception de cette facture.</p>
+        ${co.ncc ? `<p>NCC/RCCM : ${esc(co.ncc)}</p>` : ""}
+      </div>
+      <div class="ip-sign-qr">
+        <div class="ip-signature">
+          <span>Signature et cachet</span>
+          <div class="ip-sign-line"></div>
+          <small>${esc(co.name || "L'entreprise")}</small>
+        </div>
+        <img src="${qrUrl}" alt="QR code facture" class="ip-qr" width="110" height="110">
+      </div>
     </div>
   `;
 
